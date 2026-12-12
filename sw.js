@@ -1,19 +1,26 @@
 /* EDU-ON service worker — offline cache */
-var V = 'eduon-v1.5.1';
+var V = 'eduon-v1.5.3';
 var ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/maskable-192.png',
-  './icons/maskable-512.png',
-  './icons/apple-touch-icon-180.png',
-  './icons/favicon-32.png'
+  './icon-192.png',
+  './icon-512.png',
+  './maskable-192.png',
+  './maskable-512.png',
+  './apple-touch-icon-180.png',
+  './favicon-32.png'
 ];
 
+/* each file is cached on its own: one missing file cannot stop the worker from installing */
 self.addEventListener('install', function(e){
-  e.waitUntil(caches.open(V).then(function(c){ return c.addAll(ASSETS); }).then(function(){ return self.skipWaiting(); }));
+  e.waitUntil(
+    caches.open(V).then(function(c){
+      return Promise.all(ASSETS.map(function(url){
+        return c.add(new Request(url, { cache: 'reload' })).catch(function(){ return null; });
+      }));
+    }).then(function(){ return self.skipWaiting(); })
+  );
 });
 
 self.addEventListener('activate', function(e){
