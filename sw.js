@@ -1,5 +1,5 @@
 /* EDU-ON service worker — offline cache */
-var V = 'eduon-v1.5.0';
+var V = 'eduon-v1.5.1';
 var ASSETS = [
   './',
   './index.html',
